@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@6Marlboro6</title>
+    <link rel="stylesheet" href="css/style.css" type="text/css">
+    <link rel="stylesheet" href="css/bootstrap-icons.min.css">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+
+    <!-- Open Graph / Discord Embed Preview -->
+    <meta content="@6Marlboro6" property="og:title">
+    <meta content="Cheater." property="og:description">
+    <meta content="website" property="og:type">
+    <meta content="https://6marlboro6.netlify.app/" property="og:url">
+    <meta content="https://ik.imagekit.io/ak8jkzugo/og-card.png?updatedAt=1796662552866" property="og:image">
+    <meta content="1200" property="og:image:width">
+    <meta content="630" property="og:image:height">
+
+    <!-- Large Image Card -->
+    <meta content="summary_large_image" name="twitter:card">
+    <meta content="@6Marlboro6" name="twitter:title">
+    <meta content="Cheater." name="twitter:description">
+    <meta content="https://ik.imagekit.io/ak8jkzugo/og-card.png?updatedAt=1796662552866" name="twitter:image">
+
+    <meta content="#d4d4d8" name="theme-color">
+    <meta name="darkreader-lock">
+</head>
+<body>
+
+    <!-- SCHERMATA DI ENTRATA / CARICAMENTO -->
+    <div id="loader-screen" tabindex="0" aria-label="Loading screen">
+        <div class="loader-content">
+            <svg class="pixel-icon" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                <path fill="#a1a1aa" d="M4 2h8v1h1v1h1v6h-1v2h-2v2H5v-2H3v-2H2V4h1V3h1V2zm1 4v2h2V6H5zm4 0v2h2V6H9zm-2 4v1h2v-1H7zm-1 2v1h1v-1H6zm3 0v1h1v-1H9z"/>
+            </svg>
+            <div class="loading-bar-track">
+                <div class="loading-bar-fill" id="loading-fill"></div>
+            </div>
+            <div id="enter-prompt" class="enter-prompt"></div>
+        </div>
+    </div>
+
+    <!-- SFONDO VIDEO FULL-SCREEN + AUDIO -->
+    <video id="bg-video" class="bg-media" loop playsinline preload="auto" crossorigin="anonymous">
+        <source src="https://ik.imagekit.io/ak8jkzugo/video_1.mp4" type="video/mp4">
+    </video>
+    <div class="bg-vignette"></div>
+
+    <!-- Controllo Audio + Micro Equalizer + Slider Volume in alto a sinistra -->
+    <div class="audio-dock">
+        <button id="audio-control" type="button" data-tooltip="Mute" aria-label="Mute">
+            <i id="audio-icon" class="bi bi-volume-up-fill"></i>
+            <span id="audio-eq" class="audio-eq" aria-hidden="true">
+                <span></span><span></span><span></span>
+            </span>
+        </button>
+        <div class="volume-popover" aria-label="Volume control">
+            <input id="volume-slider" class="volume-slider" type="range" min="0" max="100" value="60" aria-label="Volume">
+            <span id="volume-percent" class="volume-percent">60%</span>
+        </div>
+    </div>
+
+    <!-- Bottone Crediti / Info in basso a sinistra + Mini Pannello -->
+    <div class="credit-corner">
+        <div id="credit-panel" class="credit-panel" aria-hidden="true">
+            <div class="credit-header">
+                <span class="credit-title">6Marlboro6</span>
+                <button id="credit-close" class="credit-close" type="button" aria-label="Close credits">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <p class="credit-text">Made &amp; designed by <strong>6Marlboro6</strong></p>
+            <p class="credit-sub">© 2026 6Marlboro6 • Marlboro Bot. All rights reserved.</p>
+            <div class="credit-links">
+                <a href="https://discord.gg/rPtZDFkxcT" target="_blank" rel="noopener noreferrer" class="credit-link">
+                    <i class="bi bi-discord"></i> Support Server
+                </a>
+            </div>
+        </div>
+
+        <button id="credit-toggle" class="credit-btn" type="button" data-tooltip="Credits" aria-label="Credits" aria-expanded="false">
+            <i class="bi bi-info-circle-fill"></i>
+            <span>Credit</span>
+        </button>
+    </div>
+
+    <!-- CONTENITORE PRINCIPALE -->
+    <main class="guns-layout">
+
+        <!-- 1. SEZIONE SUPERIORE -->
+        <div class="profile-header">
+            <img id="main-pfp" class="pfp" src="images/pfp.png" alt="Avatar" draggable="false">
+
+            <div class="header-info">
+                <div class="username-row">
+                    <h1 id="main-username" class="username">6Marlboro6</h1>
+                    <div class="badges-pill">
+                        <div class="badge-item" data-tooltip="Owner • Marlboro Bot">
+                            <i class="bi bi-terminal-fill"></i>
+                        </div>
+                        <div class="badge-item" data-tooltip="Developer">
+                            <i class="bi bi-code-slash"></i>
+                        </div>
+                        <div class="badge-item" data-tooltip="Cheater">
+                            <i class="bi bi-bug-fill"></i>
+                        </div>
+                        <div class="badge-item" data-tooltip="Verified">
+                            <i class="bi bi-patch-check-fill"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Riga Typewriter -->
+                <div class="typewriter-line">
+                    <span id="typewriter"></span><span class="cursor">|</span>
+                </div>
+
+                <!-- Sottotitolo -->
+                <div class="joined-text">
+                    Joined in <span id="joined-glitch"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. DUE MINI-CARD AFFIANCATE (Discord Rich Presence + Server Marlboro Bot Support) -->
+        <div class="widgets-grid">
+
+            <!-- Card Sinistra: Discord Rich Presence Live (Lanyard) -->
+            <div id="discord-card" class="glass-widget discord-widget tilt-card" onclick="copyUsername()" title="Click to copy Discord username">
+                <div class="widget-avatar-wrap">
+                    <img id="rpc-avatar" src="images/pfp.png" alt="Discord Avatar" draggable="false">
+                    <span id="rpc-status-badge" class="status-badge offline">
+                        <span class="status-inner"></span>
+                    </span>
+                </div>
+                <div class="widget-details">
+                    <div class="widget-title-row">
+                        <span id="rpc-username" class="widget-title">6marlboro6</span>
+                        <span id="rpc-tag" class="clan-tag">
+                            <i class="bi bi-heart-fill jade-heart"></i> JADE
+                        </span>
+                    </div>
+                    <div id="rpc-activity" class="widget-sub">currently doing nothing</div>
+                    <div id="rpc-progress-wrap" class="rpc-progress-wrap" aria-hidden="true">
+                        <div id="rpc-progress-bar" class="rpc-progress-bar"></div>
+                    </div>
+                </div>
+                <img id="rpc-art" class="rpc-art" alt="Activity Art" draggable="false">
+            </div>
+
+            <!-- Card Destra: Server Discord Marlboro Bot Support -->
+            <div id="server-card" class="glass-widget server-widget tilt-card">
+                <i class="bi bi-discord watermark-icon"></i>
+                <div class="widget-avatar-wrap square">
+                    <img id="guild-icon" src="images/pfp.png" alt="Marlboro Bot Support" draggable="false">
+                </div>
+                <div class="widget-details">
+                    <div id="guild-name" class="widget-title">Marlboro Bot Support</div>
+                    <div class="widget-stats">
+                        <span class="dot green"></span> <span id="guild-online">...</span> Online
+                        <span class="dot grey"></span> <span id="guild-members">...</span> Members
+                    </div>
+                    <a href="https://discord.gg/rPtZDFkxcT" target="_blank" rel="noopener noreferrer" class="join-btn">Join</a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 3. META BAR INFERIORE (Views uniche | Unknown) -->
+        <div class="bottom-row">
+            <div class="meta-info">
+                <span class="meta-item" title="Unique Views"><i class="bi bi-eye-fill"></i> <span id="view-count">1</span></span>
+                <span class="meta-sep">|</span>
+                <span class="meta-item">
+                    <i class="bi bi-geo-alt-fill"></i> Unknown
+                </span>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Notifica Toast -->
+    <div id="toast" class="toast">Copied to clipboard!</div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
