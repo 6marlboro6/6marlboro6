@@ -180,44 +180,70 @@ async function loadMarlboroSupportServer() {
 }
 
 // ==========================================
-// 3. CONTATORE VISUALIZZAZIONI UNICHE (CLOUDFLARE WORKER + KV)
+// 3. CONTATORE VISUALIZZAZIONI UNICHE (SUPABASE EDGE FUNCTION)
 // ==========================================
-const VIEW_COUNTER_WORKER_URL = "https://marlboro.6marlboro6.workers.dev/api/view";
+const VIEW_COUNTER_URL = "https://smflvvarnajeylezajcz.supabase.co/functions/v1/view-counter";
+const VIEW_COUNTER_TIMEOUT_MS = 8000;
 
 async function updateUniqueViews() {
     const viewEl = document.getElementById("view-count");
     if (!viewEl) return;
 
-    viewEl.textContent = "1";
+    const previousText = viewEl.textContent?.trim();
+    const fallbackText = previousText && previousText !== "..." ? previousText : "1";
 
-    if (!VIEW_COUNTER_WORKER_URL || VIEW_COUNTER_WORKER_URL.includes("TUO-WORKER")) {
+    viewEl.dataset.loading = "true";
+    viewEl.dataset.error = "false";
+    viewEl.setAttribute("aria-busy", "true");
+
+    if (!VIEW_COUNTER_URL) {
+        viewEl.textContent = fallbackText;
+        viewEl.dataset.loading = "false";
+        viewEl.setAttribute("aria-busy", "false");
         return;
     }
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), VIEW_COUNTER_TIMEOUT_MS);
+
     try {
-        const res = await fetch(VIEW_COUNTER_WORKER_URL, {
+        const res = await fetch(VIEW_COUNTER_URL, {
             method: "POST",
             cache: "no-store",
             headers: {
-                "Content-Type": "application/json"
-            }
+                "Content-Type": "application/json",
+                Accept: "application/json"
+            },
+            body: JSON.stringify({
+                path: window.location.pathname || "/",
+                referrer: document.referrer || ""
+            }),
+            signal: controller.signal
         });
 
         if (!res.ok) {
-            throw new Error(`Worker HTTP ${res.status}`);
+            throw new Error(`Supabase Edge HTTP ${res.status}`);
         }
 
         const data = await res.json();
 
-        if (typeof data.views === "number") {
-            const safeCount = Math.max(1, data.views);
-            viewEl.textContent = safeCount.toLocaleString();
+        if (typeof data.views === "number" || typeof data.views === "string") {
+            const safeCount = Math.max(1, Math.floor(Number(data.views) || 1));
+            viewEl.textContent = safeCount.toLocaleString("it-IT");
+            viewEl.dataset.counted = data.counted ? "true" : "false";
+            viewEl.dataset.rawViews = String(safeCount);
+            viewEl.dataset.error = "false";
         } else {
-            viewEl.textContent = "1";
+            viewEl.textContent = fallbackText;
         }
     } catch (e) {
-        console.warn("View counter worker unreachable:", e);
-        viewEl.textContent = "1";
+        console.warn("View counter unreachable:", e);
+        viewEl.textContent = fallbackText;
+        viewEl.dataset.error = "true";
+    } finally {
+        window.clearTimeout(timeoutId);
+        viewEl.dataset.loading = "false";
+        viewEl.setAttribute("aria-busy", "false");
     }
 }
 
