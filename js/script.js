@@ -1116,4 +1116,104 @@ window.addEventListener("DOMContentLoaded", () => {
     startJoinedGlitch();
     startTabTitleLoop();
     initCardTiltSpotlight();
-    init
+    initScrambleInteractions();
+    initAvatarEasterEgg();
+    initMetaAndJoinedEasterEggs();
+    updateDiscordRPC();
+    connectLanyardWebSocket();
+    spotifyProgressInterval = setInterval(updateSpotifyProgress, 500);
+    loadMarlboroSupportServer();
+    updateUniqueViews();
+
+    if (AUTO_GENERATE_OG_CARD) {
+        generateOgCardImage({ autoDownload: true });
+    }
+});
+
+const phrases = [
+    "Cheater.",
+    "Developer.",
+    "Fck All."
+];
+let phraseIndex = 0;
+let charIndex = 0;
+let isDeleting = false;
+let typewriterStarted = false;
+let activePhraseText = phrases[0];
+
+function startTypewriter() {
+    if (typewriterStarted) return;
+    typewriterStarted = true;
+
+    const target = document.getElementById("typewriter");
+    if (!target) return;
+
+    function tick() {
+        if (!isDeleting && charIndex === 0) {
+            if (queuedOneShotPhrase) {
+                activePhraseText = queuedOneShotPhrase;
+                queuedOneShotPhrase = null;
+            } else {
+                activePhraseText = phrases[phraseIndex];
+            }
+        }
+
+        if (isDeleting) {
+            target.textContent = activePhraseText.substring(0, charIndex - 1);
+            charIndex--;
+        } else {
+            target.textContent = activePhraseText.substring(0, charIndex + 1);
+            charIndex++;
+        }
+
+        let speed = isDeleting ? 45 : 80;
+
+        if (!isDeleting && charIndex === activePhraseText.length) {
+            speed = 2000;
+            isDeleting = true;
+        } else if (isDeleting && charIndex === 0) {
+            isDeleting = false;
+            if (activePhraseText === phrases[phraseIndex]) {
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+            }
+            speed = 400;
+        }
+
+        setTimeout(tick, speed);
+    }
+
+    tick();
+}
+
+function copyUsername() {
+    const username = document.getElementById("rpc-username").textContent || "6marlboro6";
+    const discordCard = document.getElementById("discord-card");
+    pulseElement(discordCard);
+
+    discordSpamClicks++;
+    clearTimeout(discordSpamResetTimer);
+    discordSpamResetTimer = setTimeout(() => {
+        discordSpamClicks = 0;
+    }, 2500);
+
+    navigator.clipboard.writeText(username).then(() => {
+        if (discordSpamClicks === 1) {
+            showToast(`Copied Discord username: ${username}`);
+        } else if (discordSpamClicks <= 4) {
+            showToast(`Bro, ${username} is already in your clipboard.`);
+        } else {
+            discordSpamClicks = 0;
+            showToast("Clipboard speedrun complete.");
+        }
+    });
+}
+
+function showToast(message) {
+    const toast = document.getElementById("toast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("show");
+    setTimeout(() => {
+        toast.classList.remove("show");
+    }, 2400);
+}
