@@ -111,4 +111,30 @@ const _0x2061ff=_0x4fd0;function _0x4fd0(_0x165eeb,_0x4e89e2){_0x165eeb=_0x165ee
     clearInterval(window.spotifyProgressInterval);
     window.spotifyProgressInterval = setInterval(_renderSpotifyProgress, 250);
 })();
-* **Barra sincronizzata a fine traccia**: aggiorna la progress bar ogni `250ms` e forza un refresh di Lanyard appena superata la fine del brano, così non resta bloccata al `100%`[cite: 10].
+
+(function () {
+    function ensureLoaderWorks() {
+        const loader = document.getElementById("loader-screen");
+        const fill = document.getElementById("loading-fill");
+        if (!loader || !fill) return;
+
+        if (typeof window.runLoadingBar === "function" && (!fill.style.width || fill.style.width === "0%")) {
+            try { window.runLoadingBar(); } catch {}
+        }
+
+        setTimeout(() => {
+            const current = parseFloat(fill.style.width) || 0;
+            if (current < 100) {
+                fill.style.width = "100%";
+                loader.classList.add("ready-to-enter");
+                loader.dispatchEvent(new Event("click"));
+            }
+        }, 2500);
+    }
+
+    if (document.readyState === "complete" || document.readyState === "interactive") {
+        setTimeout(ensureLoaderWorks, 200);
+    } else {
+        document.addEventListener("DOMContentLoaded", () => setTimeout(ensureLoaderWorks, 200), { once: true });
+    }
+})();
