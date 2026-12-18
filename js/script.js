@@ -1,6 +1,3 @@
-// ==========================================
-// 1. CONFIGURAZIONE DISCORD RICH PRESENCE & SERVER (WebSocket + REST fallback)
-// ==========================================
 const DISCORD_USER_ID = "1479171808383995986";
 const MARLBORO_BOT_ID = "1578797362921607211";
 const DISCORD_INVITE_CODE = "rPtZDFkxcT";
@@ -222,26 +219,31 @@ async function loadMarlboroSupportServer() {
         const res = await fetch(`https://discord.com/api/v9/invites/${DISCORD_INVITE_CODE}?with_counts=true`);
         const data = await res.json();
 
-        if (data.guild) {
-            document.getElementById("guild-name").textContent = data.guild.name || "Marlboro Bot Support";
-            if (data.guild.icon) {
+        const nameEl = document.getElementById("guild-name");
+        const iconEl = document.getElementById("guild-icon");
+        const onlineEl = document.getElementById("guild-online");
+        const membersEl = document.getElementById("guild-members");
+
+        if (data.guild && nameEl) {
+            nameEl.textContent = data.guild.name || "Marlboro Bot Support";
+            if (data.guild.icon && iconEl) {
                 const ext = data.guild.icon.startsWith("a_") ? "gif" : "webp";
-                document.getElementById("guild-icon").src =
-                    `https://cdn.discordapp.com/icons/${data.guild.id}/${data.guild.icon}.${ext}?size=128`;
+                iconEl.src = `https://cdn.discordapp.com/icons/${data.guild.id}/${data.guild.icon}.${ext}?size=128`;
             }
         }
-        if (typeof data.approximate_presence_count === "number") {
-            document.getElementById("guild-online").textContent =
-                data.approximate_presence_count.toLocaleString();
+        if (typeof data.approximate_presence_count === "number" && onlineEl) {
+            onlineEl.textContent = data.approximate_presence_count.toLocaleString();
         }
-        if (typeof data.approximate_member_count === "number") {
-            document.getElementById("guild-members").textContent =
-                data.approximate_member_count.toLocaleString();
+        if (typeof data.approximate_member_count === "number" && membersEl) {
+            membersEl.textContent = data.approximate_member_count.toLocaleString();
         }
     } catch (e) {
-        document.getElementById("guild-name").textContent = "Marlboro Bot Support";
-        document.getElementById("guild-online").textContent = "Online";
-        document.getElementById("guild-members").textContent = "Support";
+        const nameEl = document.getElementById("guild-name");
+        const onlineEl = document.getElementById("guild-online");
+        const membersEl = document.getElementById("guild-members");
+        if (nameEl) nameEl.textContent = "Marlboro Bot Support";
+        if (onlineEl) onlineEl.textContent = "Online";
+        if (membersEl) membersEl.textContent = "Support";
     }
 }
 
@@ -356,6 +358,7 @@ let typedKeyBuffer = "";
 let discordSpamClicks = 0;
 let discordSpamResetTimer = null;
 let viewEggClicks = 0;
+let appInitialized = false;
 
 function randomSpecialString(length = 9) {
     let out = "";
@@ -518,6 +521,9 @@ function runLoadingBar() {
         loadingFill.style.width = "0%";
     }
     if (loaderScreen) {
+        loaderScreen.style.display = "";
+        loaderScreen.style.opacity = "";
+        loaderScreen.style.pointerEvents = "";
         loaderScreen.classList.remove("ready-to-enter", "fade-out");
     }
 
@@ -558,6 +564,12 @@ function enterSite() {
 
     if (loaderScreen) {
         loaderScreen.classList.add("fade-out");
+        loaderScreen.style.pointerEvents = "none";
+        setTimeout(() => {
+            if (hasEntered && loaderScreen) {
+                loaderScreen.style.opacity = "0";
+            }
+        }, 120);
     }
 
     startTypewriter();
@@ -1108,27 +1120,44 @@ document.addEventListener("keydown", (e) => {
     }, { passive: true });
 });
 
-window.addEventListener("DOMContentLoaded", () => {
+function initAppOnce() {
+    if (appInitialized) return;
+    appInitialized = true;
+
     isAudioMuted = false;
     currentVolume = 0.6;
     syncAudioUI();
     runLoadingBar();
-    startJoinedGlitch();
-    startTabTitleLoop();
-    initCardTiltSpotlight();
-    initScrambleInteractions();
-    initAvatarEasterEgg();
-    initMetaAndJoinedEasterEggs();
-    updateDiscordRPC();
-    connectLanyardWebSocket();
-    spotifyProgressInterval = setInterval(updateSpotifyProgress, 500);
-    loadMarlboroSupportServer();
-    updateUniqueViews();
+
+    const safeInit = (fn) => {
+        try { fn(); } catch (err) { console.warn("Init skipped:", err); }
+    };
+
+    safeInit(startJoinedGlitch);
+    safeInit(startTabTitleLoop);
+    safeInit(initCardTiltSpotlight);
+    safeInit(initScrambleInteractions);
+    safeInit(initAvatarEasterEgg);
+    safeInit(initMetaAndJoinedEasterEggs);
+    safeInit(updateDiscordRPC);
+    safeInit(connectLanyardWebSocket);
+    safeInit(() => {
+        clearInterval(spotifyProgressInterval);
+        spotifyProgressInterval = setInterval(updateSpotifyProgress, 500);
+    });
+    safeInit(loadMarlboroSupportServer);
+    safeInit(updateUniqueViews);
 
     if (AUTO_GENERATE_OG_CARD) {
-        generateOgCardImage({ autoDownload: true });
+        safeInit(() => generateOgCardImage({ autoDownload: true }));
     }
-});
+}
+
+if (document.readyState === "loading") {
+    window.addEventListener("DOMContentLoaded", initAppOnce, { once: true });
+} else {
+    initAppOnce();
+}
 
 const phrases = [
     "Cheater.",
@@ -1186,7 +1215,7 @@ function startTypewriter() {
 }
 
 function copyUsername() {
-    const username = document.getElementById("rpc-username").textContent || "6marlboro6";
+    const username = document.getElementById("rpc-username")?.textContent || "6marlboro6";
     const discordCard = document.getElementById("discord-card");
     pulseElement(discordCard);
 
@@ -1217,3 +1246,5 @@ function showToast(message) {
         toast.classList.remove("show");
     }, 2400);
 }
+
+Se dovesse ancora restare fermo su `#loader-screen`, incolla la prima riga rossa della Console (`F12`) o la regola CSS del loader.
